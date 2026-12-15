@@ -4,9 +4,11 @@ Aplicación web heredada de catálogo y venta de software, desarrollada original
 
 ## Objetivo de modernización
 
-Actualizar el proyecto para compilar con Java 17 y ejecutarse en Jakarta Faces 3.0 o superior sobre una versión de GlassFish compatible con Java 17, preservando el comportamiento original que pueda verificarse. La versión exacta del servidor y de las dependencias destino está pendiente de selección y validación.
+Actualizar el proyecto para compilar con Java 17 y ejecutarse sobre **Eclipse GlassFish 7.1.1 / Jakarta EE 10**, que incluye Jakarta Faces 4.0 y es compatible con Java 17. GlassFish 8 requiere JDK 21 o superior, por lo que no es el objetivo de esta migración.
 
-> **Estado: en proceso de modernización.** Este repositorio todavía contiene la versión heredada; no se ha migrado ni validado para Java 17, Jakarta Faces o GlassFish.
+Referencias de compatibilidad: [descargas de Eclipse GlassFish](https://projects.eclipse.org/projects/ee4j.glassfish/downloads) y [GlassFish 7](https://glassfish.org/download_gf7.html).
+
+> **Estado: en proceso de modernización.** La estructura Maven y la compilación con Java 17 están preparadas, pero las fuentes todavía usan `javax.*` y Managed Beans antiguos. El WAR de esta etapa no se considera desplegable en GlassFish hasta completar la migración de namespaces y vistas.
 
 ## Funcionalidades originales identificadas
 
@@ -24,20 +26,24 @@ El registro de clientes y las compras aparecen parcialmente representados, pero 
 - JSF 2.0 y JSTL 1.1 referenciados por la configuración de NetBeans.
 - Facelets y páginas XHTML.
 - APIs Java EE con paquetes `javax.*`.
-- JDBC manual y PostgreSQL; el artefacto generado incluye un driver PostgreSQL 9.1.
+- JDBC manual y PostgreSQL; los artefactos generados incluyen un driver PostgreSQL 9.1, sustituido en Maven por pgJDBC 42.7.15.
 - Proyecto web NetBeans basado en Ant, configurado originalmente para Tomcat.
 - JAR de JSF/JSTL presentes en artefactos generados; sus versiones exactas quedan pendientes de verificación.
 
 ## Estructura principal
 
-- `proyectoUII/src/java`: clases Java.
-- `proyectoUII/web`: vistas, plantillas, estilos y recursos web.
-- `proyectoUII/nbproject` y `proyectoUII/build.xml`: configuración NetBeans/Ant.
+- `src/main/java`: clases Java.
+- `src/main/webapp`: vistas, plantillas, estilos y recursos web.
+- `src/test/java`: ubicación preparada para pruebas; todavía no contiene pruebas.
+- `proyectoUII/nbproject` y `proyectoUII/build.xml`: configuración NetBeans/Ant original, conservada como referencia.
 - `script`: scripts de creación y carga de datos PostgreSQL.
 - `VP` e `imagenes`: diagramas y recursos gráficos del proyecto original.
+- `pom.xml`: empaquetado WAR Maven con nivel de lenguaje Java 17.
 
 ## Compilación y despliegue
 
-Las instrucciones reproducibles para compilar y desplegar en Java 17/GlassFish están **pendientes**: el proyecto todavía usa la configuración antigua de NetBeans/Ant y Tomcat. No se afirma que la aplicación actual compile o funcione en el servidor objetivo.
+Compilación del WAR: `mvn clean package`. Esta configuración usa Jakarta EE 10 con alcance `provided`, para que el servidor suministre las APIs modernas. Conserva temporalmente las APIs JSF/Servlet `javax` también como `provided` solo para compilar las fuentes actuales; por ello, el resultado aún no es ejecutable en GlassFish 7.1.1 hasta migrar el código y las vistas.
+
+No se han verificado todavía los flujos en un servidor GlassFish ni la conexión a una base PostgreSQL.
 
 Para el diagnóstico detallado de compatibilidad, riesgos y componentes por actualizar, consulta [docs/diagnostico.md](docs/diagnostico.md).

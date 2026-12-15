@@ -1,0 +1,19 @@
+# Maven
+target/
+**/target/
+
+# NetBeans/Ant and generated outputs
+**/build/
+**/dist/
+**/nbproject/private/
+**/.netbeans_automatic_build
+**/.netbeans_update_resources
+*.class
+*.war
+
+# Local IDE and operating-system files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

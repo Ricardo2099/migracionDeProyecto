@@ -2,7 +2,7 @@
 
 ## Alcance y estado revisado
 
-Este diagnóstico describe el contenido existente en el repositorio antes de iniciar la modernización. La rama revisada contiene el commit inicial y el árbol de trabajo estaba limpio. No se ejecutó una migración ni se validó el despliegue actual.
+Este diagnóstico describe el contenido existente en el repositorio antes de iniciar la modernización. No se ejecutó una migración funcional ni se validó el despliegue en un servidor. Después del diagnóstico inicial, la compilación Maven se verificó con `mvn clean package`; el detalle está en «Actualización: decisión y preparación Maven».
 
 El proyecto fuente principal es `proyectoUII`, una aplicación web NetBeans/Ant. El repositorio también contiene scripts SQL, diagramas e imágenes de diseño y presentación, además de salidas de compilación y un WAR versionados.
 
@@ -120,4 +120,13 @@ La configuración JDBC está fija en `AccesoDatos`. El script de datos contiene 
 6. Verificar JDBC, driver, SQL y configuración externa sin cambiar silenciosamente el comportamiento funcional.
 7. Ejecutar pruebas de regresión de login, catálogo público y CRUD lógico del artículo; documentar separadamente cualquier flujo parcial.
 
-La versión concreta de GlassFish, los números exactos de JSF/JSTL empaquetados y el funcionamiento real de los flujos sólo pueden confirmarse mediante inspección de metadatos y pruebas de despliegue, pendientes para una fase posterior.
+## Actualización: decisión y preparación Maven
+
+Para el objetivo Java 17 se selecciona **Eclipse GlassFish 7.1.1 / Jakarta EE 10**, que implementa Jakarta Faces 4.0 y declara compatibilidad con Java 17. GlassFish 8 requiere JDK 21 o superior y, por tanto, no es adecuado para esta versión de Java. Referencias: [descargas de Eclipse GlassFish](https://projects.eclipse.org/projects/ee4j.glassfish/downloads) y [GlassFish 7](https://glassfish.org/download_gf7.html).
+
+
+El driver PostgreSQL 9.1 presente en los artefactos generados se sustituye en Maven por pgJDBC 42.7.15. Los JAR JSF/JSTL antiguos encontrados bajo `proyectoUII/build` no se trasladan a la aplicación Maven. Las versiones exactas de esos JAR históricos siguen sin confirmarse.
+
+Los fuentes Java, vistas y recursos web fueron movidos sin eliminarse a las rutas estándar. La configuración Ant/NetBeans original y sus artefactos locales se conservan en `proyectoUII`; los outputs `build`/`dist` y la configuración privada se excluyen del control de versiones mediante `.gitignore`.
+
+`mvn clean package` terminó correctamente con Maven 3.9.16 ejecutado sobre JDK 21, usando `--release 17`. El WAR contiene las 14 clases, las vistas y recursos web, no incluye JAR JSF antiguos y sí incluye el driver PostgreSQL de runtime. La compilación informa avisos de obsolescencia por constructores de wrappers en `AccesoDatos`. No hay pruebas automatizadas; la ejecución y regresión en GlassFish siguen pendientes hasta la etapa de migración de namespaces.
