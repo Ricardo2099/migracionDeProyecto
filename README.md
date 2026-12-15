@@ -30,6 +30,8 @@ El registro de clientes y las compras aparecen parcialmente representados, pero 
 - Proyecto web NetBeans basado en Ant, configurado originalmente para Tomcat.
 - JAR de JSF/JSTL presentes en artefactos generados; sus versiones exactas quedan pendientes de verificación.
 
+La configuración Maven de destino usa Jakarta EE Web Profile 10 (`jakarta.jakartaee-web-api:10.0.0`), que incluye las APIs de Jakarta Faces 4.0, CDI 4.0, Servlet 6.0 y JSTL 3.0 como dependencias `provided`. GlassFish 7.1.1 implementa Jakarta EE 10 y soporta JDK 17. Las APIs `javax` declaradas temporalmente en el POM solo mantienen la compilación del código aún no migrado y no se incluyen en el WAR.
+
 ## Estructura principal
 
 - `src/main/java`: clases Java.
@@ -42,7 +44,7 @@ El registro de clientes y las compras aparecen parcialmente representados, pero 
 
 ## Compilación y despliegue
 
-Compilación del WAR: `mvn clean package`. Esta configuración usa Jakarta EE 10 con alcance `provided`, para que el servidor suministre las APIs modernas. Conserva temporalmente las APIs JSF/Servlet `javax` también como `provided` solo para compilar las fuentes actuales; por ello, el resultado aún no es ejecutable en GlassFish 7.1.1 hasta migrar el código y las vistas.
+Compilación del WAR: `mvn clean package`. Esta configuración usa Jakarta EE Web Profile 10 con alcance `provided`, para que el servidor suministre las APIs modernas. Conserva temporalmente las APIs JSF/Servlet `javax` también como `provided` solo para compilar las fuentes actuales; por ello, el resultado aún no es ejecutable en GlassFish 7.1.1 hasta migrar el código y las vistas.
 
 No se han verificado todavía los flujos en un servidor GlassFish ni la conexión a una base PostgreSQL.
 

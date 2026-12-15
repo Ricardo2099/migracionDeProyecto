@@ -124,8 +124,11 @@ La configuración JDBC está fija en `AccesoDatos`. El script de datos contiene 
 
 Para el objetivo Java 17 se selecciona **Eclipse GlassFish 7.1.1 / Jakarta EE 10**, que implementa Jakarta Faces 4.0 y declara compatibilidad con Java 17. GlassFish 8 requiere JDK 21 o superior y, por tanto, no es adecuado para esta versión de Java. Referencias: [descargas de Eclipse GlassFish](https://projects.eclipse.org/projects/ee4j.glassfish/downloads) y [GlassFish 7](https://glassfish.org/download_gf7.html).
 
+El `pom.xml` usa Jakarta EE Web Profile 10 (`jakarta.jakartaee-web-api:10.0.0`) como `provided`. Según el árbol de dependencias resuelto, incluye Faces 4.0.1, CDI 4.0.1, Servlet 6.0.0 y JSTL 3.0.0, además de otras APIs del perfil. No se declaran dependencias JSTL/Facelets separadas porque el servidor proporciona esas APIs.
 
-El driver PostgreSQL 9.1 presente en los artefactos generados se sustituye en Maven por pgJDBC 42.7.15. Los JAR JSF/JSTL antiguos encontrados bajo `proyectoUII/build` no se trasladan a la aplicación Maven. Las versiones exactas de esos JAR históricos siguen sin confirmarse.
+Como el código fuente aún importa `javax.*`, se conservan JSF 2.3 y Servlet 4.0.1 `javax` con alcance `provided`, solo para compilar durante la transición. No se empaquetan en el WAR y no ofrecen compatibilidad de ejecución con GlassFish 7.1.1; deben retirarse cuando las referencias `javax` se migren a Jakarta.
+
+El driver PostgreSQL 9.1 presente en los artefactos generados se sustituye en Maven por pgJDBC 42.7.15, compatible con Java 8 o posterior. Los JAR JSF/JSTL antiguos encontrados bajo `proyectoUII/build` no se trasladan a la aplicación Maven. Las versiones exactas de esos JAR históricos siguen sin confirmarse.
 
 Los fuentes Java, vistas y recursos web fueron movidos sin eliminarse a las rutas estándar. La configuración Ant/NetBeans original y sus artefactos locales se conservan en `proyectoUII`; los outputs `build`/`dist` y la configuración privada se excluyen del control de versiones mediante `.gitignore`.
 
