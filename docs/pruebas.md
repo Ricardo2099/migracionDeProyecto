@@ -51,3 +51,46 @@ Los scripts incluyen estas credenciales de prueba: administrador `admin` / `1234
 | Catálogo público | Se inspeccionaron los mappings de `FiltroAcceso`: solo contienen las dos rutas de edición de artículos, no el catálogo. | Aprobado | Verificación estática de `web.xml`; no se realizó una petición HTTP real ni un despliegue. |
 
 El empaquetado `mvn clean package` terminó correctamente tras los cambios. La integración completa con PostgreSQL y GlassFish sigue pendiente por las limitaciones indicadas en el entorno de verificación.
+
+## Pruebas automatizadas
+
+Se añadieron JUnit Jupiter 5.11.4 y Maven Surefire 3.5.4. Ejecutar las pruebas unitarias con:
+
+```text
+mvn clean test
+```
+
+| Clase/caso | Comprobaciones | Resultado |
+|---|---|---|
+| `ValidarUsuarioNombreTest` | Acepta longitudes límite 3 y 20; rechaza longitudes fuera de rango y caracteres no alfanuméricos, comprobando el resumen del error JSF. | 2 pruebas aprobadas |
+| `ValidarUsuarioPsswdTest` | Acepta longitudes límite 6 y 12; rechaza longitudes fuera de rango y caracteres no alfanuméricos, comprobando el resumen del error JSF. | 2 pruebas aprobadas |
+| `ValidarFechaSalidaTest` | Acepta una fecha válida ya convertida a `java.util.Date` por JSF. | 1 prueba aprobada |
+| `ConsultaArticulosTest` | Busca por nombre, marca y tipo sin distinguir mayúsculas; comprueba cero coincidencias, paginación 3+1, límites y reinicio al cambiar el filtro. | 3 pruebas aprobadas |
+| `ArticuloTest` | Comprueba que alta con nombre vacío y modificación con existencia negativa se rechazan antes de abrir una conexión. | 2 pruebas aprobadas |
+
+Resultado real de `mvn clean test`: **10 pruebas, 0 fallidas, 0 errores y 0 omitidas**.
+
+También se ejecutó `mvn -Pintegration-tests verify` sin la propiedad de confirmación: las 10 pruebas unitarias pasaron y `AccesoDatosIT` fue omitida por su guarda explícita, sin intentar conexión a PostgreSQL.
+
+### Integración de acceso a datos
+
+`AccesoDatosIT` es una prueba Failsafe optativa y de solo lectura: consulta el catálogo con `Articulo.buscarTodos()` y comprueba las cuatro claves del seed y la baja lógica. No se ejecuta con `mvn test`. Para evitar usar una base real por accidente, exige confirmación explícita:
+
+```text
+mvn -Pintegration-tests verify -Dtiendasw.it.confirm=isolated-local
+```
+
+La aplicación tiene conexión fija a `jdbc:postgresql://localhost/tiendasw` con `usrtiendasw` / `usrtiendasw`. Antes de ejecutar la integración:
+
+1. Preparar una instancia local de PostgreSQL aislada para pruebas; no usar la base de producción ni una base con datos reales.
+2. Crear la base vacía `tiendasw` en esa instancia.
+3. Como administrador de esa instancia, aplicar `script/creacion.sql` y `script/llenado.sql` en ese orden. El primero crea tablas y el rol configurado; el segundo agrega el catálogo semilla esperado por el test.
+4. Verificar que la instancia acepta conexiones locales del usuario de prueba y ejecutar el comando Failsafe anterior.
+
+La prueba no ejecuta `INSERT`, `UPDATE` ni `DELETE`. En el entorno de esta ejecución no se lanzó Failsafe contra PostgreSQL: la autenticación local previamente falló y no se autorizó apuntar pruebas a ninguna base existente. Por ello, la integración queda **pendiente**, no aprobada.
+
+### Límites de las pruebas
+
+- `ConsultaArticulosTest` utiliza datos en memoria para aislar las reglas de búsqueda y paginación; no sustituye una prueba HTTP con Jakarta Faces.
+- `ValidarFechaSalida` recibe un `Date` después de la conversión de JSF. La conversión de texto de fecha inválido corresponde al convertidor/ciclo de vida de JSF y queda pendiente de una prueba de integración desplegada.
+- No se ejecutaron pruebas en GlassFish, ni escrituras contra PostgreSQL.

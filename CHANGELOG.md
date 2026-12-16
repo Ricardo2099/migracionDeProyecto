@@ -4,6 +4,13 @@ Los cambios se registran de forma incremental por etapa de modernización.
 
 ## [Unreleased]
 
+### Pruebas automatizadas
+
+- Añadidos JUnit Jupiter 5.11.4, Surefire 3.5.4 y pruebas unitarias en `src/test/java` para los validadores, el filtrado/paginación del catálogo y validaciones de operaciones de `Articulo` que no requieren conexión.
+- Añadida `AccesoDatosIT`, prueba Failsafe de solo lectura que valida el catálogo seed y solo puede habilitarse con la confirmación explícita `-Dtiendasw.it.confirm=isolated-local`. El perfil `integration-tests` documenta el flujo aislado sin conectar a la base por defecto.
+- `mvn clean test`: 10 pruebas aprobadas; 0 fallidas, 0 errores, 0 omitidas. La prueba de integración con PostgreSQL y cualquier prueba HTTP/GlassFish quedan pendientes; no se ejecutaron contra una base real.
+- Documentados instalación y ejecución de la base aislada, resultados reales y límites en `docs/pruebas.md`.
+
 ### Filtrado y paginación del catálogo
 
 - Incorporados en `consultarCatalogo.xhtml` un campo de búsqueda por clave, nombre, marca, tipo o descripción; acciones de buscar/limpiar; mensaje para resultados vacíos; y controles anterior/siguiente.
