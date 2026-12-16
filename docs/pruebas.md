@@ -1,0 +1,41 @@
+# Verificación de funcionalidades originales
+
+## Alcance y entorno
+
+Se revisaron las clases de acceso a datos, artículos, usuarios, beans, filtro y validadores. Las pruebas que requieren ejecución web o consultas reales no se consideran aprobadas por inspección estática.
+
+El proyecto apunta a PostgreSQL en `jdbc:postgresql://localhost/tiendasw` con el usuario `usrtiendasw`. En este entorno, PostgreSQL respondió rechazando la autenticación para esas credenciales; por ello no se pudieron ejecutar consultas de login ni de catálogo, ni realizar escrituras. No se modificó la base de datos local. Tampoco se verificó un despliegue en GlassFish.
+
+Los scripts incluyen estas credenciales de prueba: administrador `admin` / `123456` y cliente `opp026` / `123456`. Deben probarse después de crear/preparar la base `tiendasw`, aplicar `script/creacion.sql` y `script/llenado.sql`, y configurar un servidor GlassFish compatible.
+
+## Casos
+
+| Caso de prueba | Procedimiento y resultado real | Estado | Observaciones |
+|---|---|---|---|
+| 1. Consulta pública del catálogo | Se confirmó en `web.xml` que el filtro no se asigna a la vista del catálogo. No se pudo cargar la página ni consultar artículos porque la base de datos rechazó la autenticación. | Pendiente | Requiere desplegar en GlassFish con PostgreSQL preparado y credenciales correctas. |
+| 2. Inicio de sesión con credenciales válidas | El seed define `admin` / `123456` y `opp026` / `123456`. No se pudo comprobar el login: la conexión falla antes de ejecutar la consulta. | Pendiente | La corrección del seed alinea `cliente.clave` (`opp026`) con la fila correspondiente de `usuario`; falta aplicarlo y probarlo en una base accesible. |
+| 3. Credenciales incorrectas no permiten iniciar sesión | No se pudo probar la respuesta de la aplicación porque la conexión falla antes de validar las credenciales. | Pendiente | Repetir con una base preparada, probando tanto credenciales erróneas como las de prueba del seed. |
+| 4. Administrador registra artículos | No se ejecutó el formulario ni se insertaron datos; la base de datos no acepta la conexión de la aplicación. La revisión de código confirma que la acción administrativa exige administrador. | Pendiente | Requiere login, despliegue y base de integración. No se realizaron escrituras. |
+| 5. Administrador modifica artículos | No se ejecutó la actualización por falta de conexión a la base. Se corrigió que `Articulo.modificar()` guardara la fecha seleccionada sin sumarle un día y que permitiera existencias cero (el seed ya incluye un artículo con cero). | Pendiente | Verificar persistencia de fecha y existencia cero en integración. |
+| 6. Administrador realiza baja lógica | No se ejecutó la actualización de baja lógica por falta de conexión a la base. | Pendiente | Verificar que el artículo deja de aparecer en el catálogo, pero permanece en la tabla. |
+| 7. Usuario no autenticado no accede a operaciones administrativas | Se confirmó en código que el filtro cubre las rutas de edición y redirige si falta sesión de administrador. No se realizó una petición HTTP real. | Pendiente | Confirmar con GlassFish y probar también una sesión iniciada por usuario no administrador. |
+| 8. Validadores | Ejecución directa: nombre `abc123` aceptado y `ab` rechazado; contraseña `abc123` aceptada y `abc` rechazada; fecha recibida como `java.util.Date` aceptada. También se verificó que un nombre de artículo vacío se rechaza antes de intentar acceder a la base. | Aprobado | No sustituye una prueba de ciclo de vida JSF. El validador de fecha recibe un `Date` ya convertido por JSF; la conversión de texto inválido no se probó en una vista desplegada. |
+| 9. Conexión PostgreSQL con esquema y scripts originales | Se intentó conectar a la base local con la configuración de `AccesoDatos`; PostgreSQL rechazó la autenticación de `usrtiendasw`. No se aplicaron scripts ni se modificaron datos. | Fallido | El resultado solo describe la configuración local disponible; no determina si el acceso funcionará en un entorno correctamente preparado. Requiere validar rol, contraseña, base y scripts en integración. |
+
+## Verificaciones de compilación
+
+- `mvn clean package`: aprobado; compiló las 14 clases con `release 17` y generó `target/proyectoUII.war`.
+- Maven no encontró pruebas automatizadas que ejecutar. La compilación no valida comportamiento de JSF, PostgreSQL ni GlassFish.
+
+## Correcciones realizadas durante la revisión
+
+- `Articulo.insertar()` valida que el nombre no esté vacío, en lugar de comprobar accidentalmente la clave una segunda vez.
+- `Articulo.modificar()` permite existencia cero y rechaza valores negativos.
+- `Articulo.modificar()` persiste la fecha recibida, sin incrementarla un día, y valida correctamente el rango de baja lógica.
+- `script/llenado.sql` usa `opp026` en la fila de cliente, consistente con la fila de usuario y la relación definida en el esquema.
+
+## Pendiente de integración
+
+1. Preparar PostgreSQL con la base y el rol esperados, aplicar los scripts y comprobar las credenciales de conexión.
+2. Desplegar el WAR en GlassFish compatible y repetir los nueve casos, incluyendo navegación, mensajes, permisos y operaciones CRUD.
+3. Registrar los resultados observados después de completar esas pruebas; no se deben considerar aprobados por la compilación o la inspección estática.

@@ -155,7 +155,7 @@ public class Articulo implements Serializable {
             this.imagen = this.clave;
 
         if (this.clave == null || this.clave.equals("") ||
-                this.nombre == null || this.clave.equals("") ||
+                this.nombre == null || this.nombre.equals("") ||
                 this.marca == null || this.marca.equals("") ||
                 this.fechaSalida == null || this.fechaSalida.equals("") ||
                 this.tipo == null || this.tipo.equals("") ||
@@ -206,21 +206,14 @@ public class Articulo implements Serializable {
                 this.fechaSalida == null ||
                 this.tipo == null || this.tipo.equals("") ||
                 this.precio == 0 ||
-                this.existencia == 0 ||
+                this.existencia < 0 ||
                 this.requisitosHW == null || this.requisitosHW.equals("") ||
                 this.requisitosSW == null || this.requisitosSW.equals("") ||
                 this.descripcion == null || this.descripcion.equals("") ||
                 this.imagen == null || this.imagen.equals("") ||
-                (this.bajaLogica < 0 && this.bajaLogica > 1)) {
+                (this.bajaLogica < 0 || this.bajaLogica > 1)) {
             throw new Exception("Articulo.insertar: error de programación, faltan datos");
         } else {
-            System.out.println("A: " + this.fechaSalida);
-            java.util.GregorianCalendar gc = new java.util.GregorianCalendar();
-            gc.setTime((java.util.Date)this.fechaSalida);
-            gc.set(java.util.Calendar.DAY_OF_MONTH, gc.get(java.util.Calendar.DAY_OF_MONTH)+1);
-            this.fechaSalida = gc.getTime();
-            System.out.println("D: " + this.fechaSalida);
-            
             sQuery = "update articulo" +
                     " set nombre = '" + this.nombre + "', marca = '" + this.marca +
                     "', fechasalida = '" + fmt.format(this.fechaSalida) + "', tipo = '" + this.tipo +

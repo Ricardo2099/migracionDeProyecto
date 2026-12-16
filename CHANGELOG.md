@@ -4,6 +4,13 @@ Los cambios se registran de forma incremental por etapa de modernización.
 
 ## [Unreleased]
 
+### Verificación de funcionalidades originales
+
+- Añadido `docs/pruebas.md` con los nueve casos solicitados, procedimientos y resultados realmente observados. Login, catálogo, operaciones CRUD y autorización quedan pendientes de integración; la conexión PostgreSQL local falló por rechazo de autenticación y no se realizaron escrituras.
+- Ejecutados `mvn clean package` y comprobaciones directas de los validadores de nombre, contraseña y fecha; el empaquetado y los casos directos descritos en el informe fueron satisfactorios.
+- Corregida la validación del nombre vacío en `Articulo.insertar()`, permitida la existencia cero y rechazada la existencia negativa en `Articulo.modificar()`, corregida la condición del rango de baja lógica y eliminada la suma accidental de un día a la fecha al modificar.
+- Corregida en `script/llenado.sql` la clave de cliente a `opp026`, para que coincida con el usuario semilla y la clave foránea.
+
 ### Añadido
 
 - `pom.xml` raíz para empaquetar el proyecto como WAR y compilar con `--release 17`.
