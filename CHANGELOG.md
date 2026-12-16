@@ -60,3 +60,10 @@ Los cambios se registran de forma incremental por etapa de modernización.
 - Búsqueda en fuentes Java y web: sin imports `javax.faces`/`javax.servlet`, anotaciones `@ManagedBean` ni namespaces Java EE antiguos de JSF/JSTL.
 - El WAR no empaqueta APIs de Jakarta/Java EE con alcance `provided`; conserva el driver PostgreSQL de runtime.
 - Permanecen avisos preexistentes de obsolescencia y operaciones unchecked en `AccesoDatos`. El despliegue y las pruebas funcionales en GlassFish siguen pendientes.
+
+## Descubrimiento de beans CDI
+
+- Añadido `WEB-INF/beans.xml` con CDI 4.0 y `bean-discovery-mode="annotated"` para hacer explícito el descubrimiento de los beans anotados.
+- Confirmados los nombres EL existentes y los ámbitos: `oLogin` y `oConsArticulos` con `@RequestScoped`; `oEdicion` y `oIdentificado` con `@SessionScoped`.
+- `LoginJB` mantiene la inyección CDI de `Identificado`; la actualización del usuario autenticado y la invalidación de sesión al cerrar sesión se conservan.
+- `mvn clean package` valida compilación y empaquetado. El descubrimiento en ejecución y los flujos de login/logout requieren despliegue de integración en GlassFish, pendiente.

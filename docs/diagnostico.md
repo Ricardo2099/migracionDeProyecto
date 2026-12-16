@@ -136,7 +136,7 @@ Los fuentes Java, vistas y recursos web fueron movidos sin eliminarse a las ruta
 
 ## Actualización: migración de namespaces
 
-Los imports Java EE de `javax.faces` y `javax.servlet` fueron migrados a Jakarta. Los cuatro beans de interfaz usan `jakarta.inject.Named` con ámbitos CDI; `LoginJB` inyecta el bean de sesión `Identificado` y mantiene el mismo nombre de atributo de sesión usado por el filtro. Se añadieron `Serializable` a `Articulo` y `Usuario` para soportar el estado de sesión CDI; las conexiones JDBC se excluyen de la serialización. La lógica SQL y las operaciones de artículos no se modificaron.
+Los imports Java EE de `javax.faces` y `javax.servlet` fueron migrados a Jakarta. Los cuatro beans de interfaz usan `jakarta.inject.Named` con ámbitos CDI; `LoginJB` inyecta el bean de sesión `Identificado` y mantiene el mismo nombre de atributo de sesión usado por el filtro. `WEB-INF/beans.xml` declara CDI 4.0 con descubrimiento `annotated`; los beans llevan anotaciones de ámbito que los hacen elegibles para el descubrimiento. Se añadieron `Serializable` a `Articulo` y `Usuario` para soportar el estado de sesión CDI; las conexiones JDBC se excluyen de la serialización. La lógica SQL y las operaciones de artículos no se modificaron.
 
 `web.xml` ahora declara Servlet 6.0 con namespace Jakarta, usa `jakarta.faces.PROJECT_STAGE` y referencia `jakarta.faces.webapp.FacesServlet`. Las páginas y plantillas usan namespaces `jakarta.faces.*` y JSTL `jakarta.tags.core`. Las referencias Java SE no se renombraron.
 
