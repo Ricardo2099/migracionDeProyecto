@@ -39,3 +39,15 @@ Los scripts incluyen estas credenciales de prueba: administrador `admin` / `1234
 1. Preparar PostgreSQL con la base y el rol esperados, aplicar los scripts y comprobar las credenciales de conexión.
 2. Desplegar el WAR en GlassFish compatible y repetir los nueve casos, incluyendo navegación, mensajes, permisos y operaciones CRUD.
 3. Registrar los resultados observados después de completar esas pruebas; no se deben considerar aprobados por la compilación o la inspección estática.
+
+## Filtrado y paginación del catálogo
+
+| Caso de prueba | Procedimiento y resultado real | Estado | Observaciones |
+|---|---|---|---|
+| Búsqueda por información del artículo | Se probó la coincidencia positiva y negativa por nombre usando artículos de prueba en memoria. La coincidencia ignora mayúsculas/minúsculas; el filtrado admite clave, nombre, marca, tipo y descripción. | Aprobado | No requiere cambiar el esquema. La consulta de artículos reutiliza `Articulo.buscarTodos()`. |
+| Paginación y límites | Con cuatro artículos de prueba y tres por página, la primera página devolvió tres y la segunda uno. Se verificó que el botón siguiente queda fuera de límite en la última página y que el anterior queda disponible. | Aprobado | Prueba directa del bean con datos en memoria; no fue una prueba HTTP/JSF en GlassFish. |
+| Reinicio al cambiar el filtro | Se cambió el filtro estando en la segunda página y se verificó que el bean vuelve a la primera. | Aprobado | El filtro y la página se mantienen en el ámbito de vista CDI/JSF durante los postbacks. |
+| Filtro sin coincidencias | El bean produce cero resultados y cero páginas. En la vista, el mensaje de catálogo vacío se muestra para una lista vacía y los controles solo se renderizan cuando hay resultados. | Aprobado | Estado y límites verificados con lista vacía en memoria; no se comprobó el renderizado en un navegador ni con la base de datos. |
+| Catálogo público | Se inspeccionaron los mappings de `FiltroAcceso`: solo contienen las dos rutas de edición de artículos, no el catálogo. | Aprobado | Verificación estática de `web.xml`; no se realizó una petición HTTP real ni un despliegue. |
+
+El empaquetado `mvn clean package` terminó correctamente tras los cambios. La integración completa con PostgreSQL y GlassFish sigue pendiente por las limitaciones indicadas en el entorno de verificación.

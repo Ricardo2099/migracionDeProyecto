@@ -4,6 +4,14 @@ Los cambios se registran de forma incremental por etapa de modernización.
 
 ## [Unreleased]
 
+### Filtrado y paginación del catálogo
+
+- Incorporados en `consultarCatalogo.xhtml` un campo de búsqueda por clave, nombre, marca, tipo o descripción; acciones de buscar/limpiar; mensaje para resultados vacíos; y controles anterior/siguiente.
+- Actualizado `ConsultaArticulos` a ámbito de vista CDI/JSF para conservar el filtro y la página entre postbacks. Filtra sin distinguir mayúsculas, muestra hasta tres artículos por página y vuelve a la primera al cambiar el filtro.
+- Se mantiene la consulta existente `Articulo.buscarTodos()`, no se modifica la base de datos ni se añaden dependencias. El catálogo permanece fuera del filtro administrativo.
+- `mvn clean package` correcto. Pruebas directas con artículos en memoria confirmaron coincidencias, ausencia de coincidencias, paginación de 3+1, límites y reinicio del índice; la ausencia del catálogo en los mappings del filtro se verificó estáticamente. El despliegue y la prueba HTTP con GlassFish siguen pendientes.
+- Añadidos estos casos a `docs/pruebas.md`.
+
 ### Verificación de funcionalidades originales
 
 - Añadido `docs/pruebas.md` con los nueve casos solicitados, procedimientos y resultados realmente observados. Login, catálogo, operaciones CRUD y autorización quedan pendientes de integración; la conexión PostgreSQL local falló por rechazo de autenticación y no se realizaron escrituras.

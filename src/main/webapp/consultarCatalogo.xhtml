@@ -15,6 +15,16 @@
                 <p><br/><br/></p>
                 <div style="height:8px"></div>
                 <h:form id="articulos">
+                    <h:outputLabel for="filtro" value="Buscar por clave, nombre, marca, tipo o descripción: "/>
+                    <h:inputText id="filtro" value="#{oConsArticulos.filtro}" class="fondo2"/>
+                    <h:commandButton class="submit2" value="Buscar" action="#{oConsArticulos.buscar}"/>
+                    <h:commandButton class="submit2" value="Limpiar" action="#{oConsArticulos.limpiar}"/>
+                    <h:panelGroup layout="block" rendered="#{oConsArticulos.errorConsulta}">
+                        <h:outputText value="No fue posible consultar el catálogo."/>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{!oConsArticulos.errorConsulta and empty oConsArticulos.lista}">
+                        <h:outputText value="No hay artículos que coincidan con la búsqueda."/>
+                    </h:panelGroup>
                     <h:dataTable value="#{oConsArticulos.lista}" var="oArt" border="1" width="650px" styleClass="tablaCreada">
                         <h:column>
                             <h:panelGrid columns="1" width="650px" columnClasses="articulo">
@@ -91,6 +101,11 @@
                             <h:outputText class="txtDescripcion" value="#{oArt.descripcion}"/>
                         </h:column>
                     </h:dataTable>
+                    <h:panelGroup layout="block" rendered="#{oConsArticulos.totalResultados gt 0}">
+                        <h:commandButton class="submit2" value="Anterior" action="#{oConsArticulos.paginaAnterior}" disabled="#{!oConsArticulos.hayPaginaAnterior}"/>
+                        <h:outputText value=" Página #{oConsArticulos.paginaMostrada} de #{oConsArticulos.totalPaginas} "/>
+                        <h:commandButton class="submit2" value="Siguiente" action="#{oConsArticulos.paginaSiguiente}" disabled="#{!oConsArticulos.hayPaginaSiguiente}"/>
+                    </h:panelGroup>
                     <tr>
                         <td id="boton" colspan="6" align="right">
                             <h:commandButton class="submit2" value="Enviar" rendered="#{oIdentificado.cliente}"/>
