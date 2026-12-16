@@ -64,14 +64,14 @@
                                                 </c:when>
                                                 <c:when test="${oIdentificado.administrador}">
                                                     <h:panelGroup class="txtSeleccion">
-                                                        <h:commandButton class="submit2" value="Modificar" action="usuarioEdicion" rendered="${oIdentificado.administrador}">
+                                                        <h:commandButton class="submit2" value="Modificar" action="articuloEdicion" rendered="${oIdentificado.administrador}">
                                                             <f:setPropertyActionListener target="#{oEdicion.ope}" value="modificar" rendered="${oIdentificado.administrador}"/>
-                                                            <f:setPropertyActionListener target="#{oEdicion.cveArticulo}" value="#{oArt.clave}" rendered="${oIdentificado.administrador}"/>
+                                                            <f:setPropertyActionListener target="#{oEdicion.claveArticulo}" value="#{oArt.clave}" rendered="${oIdentificado.administrador}"/>
                                                         </h:commandButton>
                                                         <br/>
-                                                        <h:commandButton class="submit2" value="Eliminar" action="usuarioEdicion" rendered="${oIdentificado.administrador}">
+                                                        <h:commandButton class="submit2" value="Eliminar" action="articuloEdicion" rendered="${oIdentificado.administrador}">
                                                             <f:setPropertyActionListener target="#{oEdicion.ope}" value="eliminar" rendered="${oIdentificado.administrador}"/>
-                                                            <f:setPropertyActionListener target="#{oEdicion.cveArticulo}" value="#{oArt.clave}" rendered="${oIdentificado.administrador}"/>
+                                                            <f:setPropertyActionListener target="#{oEdicion.claveArticulo}" value="#{oArt.clave}" rendered="${oIdentificado.administrador}"/>
                                                         </h:commandButton>
                                                     </h:panelGroup>
                                                 </c:when>

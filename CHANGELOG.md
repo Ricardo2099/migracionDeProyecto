@@ -67,3 +67,12 @@ Los cambios se registran de forma incremental por etapa de modernización.
 - Confirmados los nombres EL existentes y los ámbitos: `oLogin` y `oConsArticulos` con `@RequestScoped`; `oEdicion` y `oIdentificado` con `@SessionScoped`.
 - `LoginJB` mantiene la inyección CDI de `Identificado`; la actualización del usuario autenticado y la invalidación de sesión al cerrar sesión se conservan.
 - `mvn clean package` valida compilación y empaquetado. El descubrimiento en ejecución y los flujos de login/logout requieren despliegue de integración en GlassFish, pendiente.
+
+## Configuración de vistas y acceso web
+
+- Conservados los mappings `/faces/*` y la página de bienvenida `faces/index.xhtml`; añadido `*.xhtml` para que las vistas también se procesen por FacesServlet al solicitarse directamente.
+- Registrado `FiltroAcceso` únicamente para las dos rutas de `articuloEdicion.xhtml`. Ahora exige una sesión con usuario administrador y redirige al inicio si no se cumple.
+- Añadida una comprobación de administrador en `EdicionArticulo.almacena()` para proteger las escrituras aunque se invoque la acción fuera del flujo normal de la vista. El catálogo no está sujeto al filtro.
+- Corregidas en `consultarCatalogo_2.xhtml` las referencias de navegación `usuarioEdicion` y propiedad `cveArticulo`, que no correspondían a una vista/propiedad existente.
+- Confirmado que no existe `faces-config.xml`; no se necesitó crear uno. Todas las vistas conservan sus formularios, tablas, botones y plantillas, con namespaces Jakarta.
+- `mvn clean package` correcto; `web.xml` parsea como XML. No se validó todavía el comportamiento mediante despliegue en GlassFish.

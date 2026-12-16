@@ -2,6 +2,7 @@ package modelo.jbs;
 import modelo.Articulo;
 import java.io.Serializable;
 import jakarta.enterprise.context.SessionScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 @Named("oEdicion")
@@ -11,8 +12,13 @@ public class EdicionArticulo implements Serializable {
     private String claveArticulo = "";
     //private String sDescOpe = "";
     private Articulo oArticulo = new Articulo();
+    @Inject
+    private Identificado oIdentificado;
     
     public String almacena() {
+        if (!oIdentificado.isAdministrador())
+            return "index";
+
         String sRet = "consultarCatalogo";
         int nAfec = 0;
         

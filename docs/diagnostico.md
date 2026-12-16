@@ -141,3 +141,11 @@ Los imports Java EE de `javax.faces` y `javax.servlet` fueron migrados a Jakarta
 `web.xml` ahora declara Servlet 6.0 con namespace Jakarta, usa `jakarta.faces.PROJECT_STAGE` y referencia `jakarta.faces.webapp.FacesServlet`. Las páginas y plantillas usan namespaces `jakarta.faces.*` y JSTL `jakarta.tags.core`. Las referencias Java SE no se renombraron.
 
 Se eliminaron las dependencias de compilación transitorias JSF/Servlet `javax`; el código compila contra Jakarta EE Web Profile 10 proporcionado por GlassFish. La construcción final con `mvn clean package` completó con `release 17`. El WAR no incluye APIs proporcionadas por el servidor. No se han ejecutado pruebas funcionales ni despliegue sobre GlassFish; los avisos restantes corresponden a código obsoleto/unchecked preexistente en `AccesoDatos`.
+
+## Actualización: vistas y restricciones web
+
+`web.xml` conserva el mapping `/faces/*` y añade `*.xhtml` al FacesServlet para procesar rutas directas. No existe `faces-config.xml`. Las vistas y plantillas continúan con namespaces Jakarta Faces/JSTL y conservan sus componentes principales.
+
+`FiltroAcceso` está registrado únicamente en las rutas de edición del artículo, tanto con prefijo `/faces` como mediante la extensión `.xhtml`. Comprueba que la sesión contiene `Identificado` con rol administrador y redirige a la página de inicio en caso contrario. El catálogo público no tiene filtro. Además, `EdicionArticulo.almacena()` comprueba el rol antes de ejecutar las escrituras. La variante `consultarCatalogo_2.xhtml` tenía una navegación y una propiedad de bean inexistentes; ambas referencias se corrigieron para usar `articuloEdicion` y `claveArticulo`.
+
+La comprobación de `mvn clean package` y el parseo XML de `web.xml` concluyeron correctamente. El despliegue, las rutas efectivas y los flujos autorizados requieren validación en GlassFish.
