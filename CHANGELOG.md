@@ -1,6 +1,6 @@
 # Changelog
 
-Los cambios se registran de forma incremental. Esta etapa prepara la estructura y el empaquetado Maven; no migra todavía el código `javax.*` ni los Managed Beans.
+Los cambios se registran de forma incremental por etapa de modernización.
 
 ## [Unreleased]
 
@@ -26,7 +26,6 @@ Los cambios se registran de forma incremental. Esta etapa prepara la estructura 
 
 ### Pendiente
 
-- Migrar imports, descriptores, Facelets y Managed Beans de `javax.*` a `jakarta.*`/CDI.
 - Verificar despliegue y regresión funcional en GlassFish 7.1.1.
 - Incorporar pruebas para los flujos de autenticación y mantenimiento de artículos.
 
@@ -43,3 +42,21 @@ Los cambios se registran de forma incremental. Esta etapa prepara la estructura 
 - Se mantienen temporalmente las APIs `javax.faces:javax.faces-api:2.3` y `javax.servlet:javax.servlet-api:4.0.1` como `provided`, porque el código existente aún importa esos namespaces. No se empaquetan y deberán eliminarse al migrar esos imports.
 - Se mantiene pgJDBC `42.7.15` en `runtime`; el proyecto no declara dependencias JSTL, Facelets ni bibliotecas de componentes adicionales, porque las APIs necesarias las suministra el servidor.
 - La revisión no modifica lógica ni código Java.
+
+## Migración de namespaces Jakarta
+
+### Cambiado
+
+- Migrados los imports Java EE de `javax.faces` y `javax.servlet` a `jakarta.faces` y `jakarta.servlet`.
+- Sustituidos los `@ManagedBean` y ámbitos JSF retirados en Faces 4 por `@Named` y ámbitos CDI `@RequestScoped`/`@SessionScoped`, conservando los nombres EL existentes.
+- `LoginJB` ahora inyecta el bean CDI de sesión `Identificado` y conserva el atributo de sesión con el mismo nombre que utiliza el filtro.
+- Actualizados `web.xml` a Servlet 6.0/Jakarta EE 10 y los namespaces Facelets/JSTL a `jakarta.faces.*` y `jakarta.tags.core`.
+- Eliminadas del POM las APIs transitorias JSF 2.3 y Servlet 4.0.1 de `javax`; las APIs de Jakarta son suministradas por Jakarta EE Web Profile 10 con alcance `provided`.
+- Habilitada la serialización del estado de `Articulo` y `Usuario` requerido por los beans CDI de sesión; las referencias JDBC se marcan transitorias.
+
+### Verificación
+
+- `mvn clean package`: correcto; se compilaron las 14 clases con `release 17` y se generó el WAR.
+- Búsqueda en fuentes Java y web: sin imports `javax.faces`/`javax.servlet`, anotaciones `@ManagedBean` ni namespaces Java EE antiguos de JSF/JSTL.
+- El WAR no empaqueta APIs de Jakarta/Java EE con alcance `provided`; conserva el driver PostgreSQL de runtime.
+- Permanecen avisos preexistentes de obsolescencia y operaciones unchecked en `AccesoDatos`. El despliegue y las pruebas funcionales en GlassFish siguen pendientes.

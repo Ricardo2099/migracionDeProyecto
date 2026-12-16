@@ -133,3 +133,11 @@ El driver PostgreSQL 9.1 presente en los artefactos generados se sustituye en Ma
 Los fuentes Java, vistas y recursos web fueron movidos sin eliminarse a las rutas estándar. La configuración Ant/NetBeans original y sus artefactos locales se conservan en `proyectoUII`; los outputs `build`/`dist` y la configuración privada se excluyen del control de versiones mediante `.gitignore`.
 
 `mvn clean package` terminó correctamente con Maven 3.9.16 ejecutado sobre JDK 21, usando `--release 17`. El WAR contiene las 14 clases, las vistas y recursos web, no incluye JAR JSF antiguos y sí incluye el driver PostgreSQL de runtime. La compilación informa avisos de obsolescencia por constructores de wrappers en `AccesoDatos`. No hay pruebas automatizadas; la ejecución y regresión en GlassFish siguen pendientes hasta la etapa de migración de namespaces.
+
+## Actualización: migración de namespaces
+
+Los imports Java EE de `javax.faces` y `javax.servlet` fueron migrados a Jakarta. Los cuatro beans de interfaz usan `jakarta.inject.Named` con ámbitos CDI; `LoginJB` inyecta el bean de sesión `Identificado` y mantiene el mismo nombre de atributo de sesión usado por el filtro. Se añadieron `Serializable` a `Articulo` y `Usuario` para soportar el estado de sesión CDI; las conexiones JDBC se excluyen de la serialización. La lógica SQL y las operaciones de artículos no se modificaron.
+
+`web.xml` ahora declara Servlet 6.0 con namespace Jakarta, usa `jakarta.faces.PROJECT_STAGE` y referencia `jakarta.faces.webapp.FacesServlet`. Las páginas y plantillas usan namespaces `jakarta.faces.*` y JSTL `jakarta.tags.core`. Las referencias Java SE no se renombraron.
+
+Se eliminaron las dependencias de compilación transitorias JSF/Servlet `javax`; el código compila contra Jakarta EE Web Profile 10 proporcionado por GlassFish. La construcción final con `mvn clean package` completó con `release 17`. El WAR no incluye APIs proporcionadas por el servidor. No se han ejecutado pruebas funcionales ni despliegue sobre GlassFish; los avisos restantes corresponden a código obsoleto/unchecked preexistente en `AccesoDatos`.
