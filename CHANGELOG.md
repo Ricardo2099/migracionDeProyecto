@@ -4,6 +4,18 @@ Los cambios se registran de forma incremental por etapa de modernización.
 
 ## [Unreleased]
 
+### Revisión final de documentación
+
+- Reescrito `README.md` para documentar requisitos, configuración real de Java/Maven/GlassFish/PostgreSQL, scripts, conexión JDBC, pruebas, compilación, despliegue, funciones y limitaciones.
+- Reorganizado `docs/diagnostico.md` para separar arquitectura original de estado migrado y pendientes actuales.
+- Actualizado `docs/pruebas.md` para registrar las 10 pruebas unitarias, la integración optativa no ejecutada, las pruebas funcionales pendientes, el rechazo previo de autenticación local y el despliegue exitoso del WAR en GlassFish 7.1.1. Se aclara que desplegar no equivale a verificar HTTP ni base de datos.
+- Los pasos de PostgreSQL describen una base/clúster aislado; las credenciales de conexión permanecen en código y deben configurarse localmente sin usar valores de producción.
+
+### Despliegue local
+
+- El WAR se desplegó correctamente en GlassFish 7.1.1. Como 8080 estaba ocupado por otro proceso Java, se utilizó el dominio `catalogoPruebas` con HTTP 8081 y administración 4849.
+- La respuesta de `asadmin` confirmó `Application deployed with name proyectoUII`. La carga de páginas en navegador, los flujos funcionales y PostgreSQL siguen pendientes de verificación.
+
 ### Pruebas automatizadas
 
 - Añadidos JUnit Jupiter 5.11.4, Surefire 3.5.4 y pruebas unitarias en `src/test/java` para los validadores, el filtrado/paginación del catálogo y validaciones de operaciones de `Articulo` que no requieren conexión.
